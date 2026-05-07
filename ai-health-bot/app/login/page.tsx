@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { signIn } from "next-auth/react"; // <-- Import signIn from NextAuth
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,9 +16,21 @@ export default function LoginPage() {
     setLoading(true);
     setError("");
 
-    // We will add the actual NextAuth login logic here in the next step!
-    alert("Login form submitted! Next step: Connect it to our database.");
+    // Call NextAuth's signIn function
+    const res = await signIn("credentials", {
+      email: formData.email,
+      password: formData.password,
+      redirect: false, // Don't let NextAuth handle the redirect, we will do it
+    });
+
     setLoading(false);
+
+    if (res?.error) {
+      setError(res.error); // Show the error if wrong password/email
+    } else {
+      // Login successful! Redirect to the Dashboard
+      router.push("/dashboard");
+    }
   };
 
   return (
